@@ -812,6 +812,7 @@ export default function Stats() {
         <button className="iconbtn" onClick={weeklySummarySheet} aria-label={t('Weekly summary')} title={t('Weekly summary')}><Icon name="clipboard" /></button>
         <button className="iconbtn" onClick={reportSheet} aria-label={t('Performance report')} title={t('Performance report')}><Icon name="note" /></button>
         <button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button>
+        <button className="iconbtn" onClick={() => nav('/settings')} aria-label={t('Settings')}><Icon name="gear" /></button>
       </div></div>
 
     <div className="tiles">
@@ -837,9 +838,13 @@ export default function Stats() {
       <h2>{isCaloriesOnly ? t('Logging (last 12 months)') : t('Activity (last 12 months)')}</h2>
       <Heatmap
         S={S}
+        mode={isCaloriesOnly ? 'nutrition' : 'activity'}
+        nutritionDays={nutritionDays}
         metric={S.heatmapMetric === 'vol' ? 'vol' : 'time'}
         onMetricChange={metric => useStore.getState().update(s => { s.heatmapMetric = metric })}
-        onDay={iso => { const ws = workouts.filter(w => workoutDay(w) === iso); if (ws.length === 1) workoutDetailSheet(ws[0]); else if (ws.length) calendarSheet(iso); else dayOverrideSheet(iso) }}
+        onDay={isCaloriesOnly
+          ? iso => { useNutrition.getState().setSelectedDate(iso); nav('/food') }
+          : iso => { const ws = workouts.filter(w => workoutDay(w) === iso); if (ws.length === 1) workoutDetailSheet(ws[0]); else if (ws.length) calendarSheet(iso); else dayOverrideSheet(iso) }}
       />
       {isCaloriesOnly && (
         <div className="small muted" style={{ marginTop: 8 }}>

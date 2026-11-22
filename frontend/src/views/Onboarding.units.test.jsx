@@ -89,6 +89,7 @@ it('saves feet and inches as canonical centimetres and pounds as canonical kilog
   await type('Target weight in lb', '180')
   await click('Continue')
   await click('Review my plan')
+  await click('Choose my focus')
   await click('Let’s get moving')
   expect(current().unit).toBe('lb')
   expect(current().profile.heightCm).toBeCloseTo(179.07, 4)

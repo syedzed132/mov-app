@@ -1,4 +1,7 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
+import { useNutrition } from '../store/useNutrition.js'
 import { useUI } from '../store/useUI.js'
 import { EXIDX } from '../lib/exercises.js'
 import { effectiveRoutines, effectiveRoutineIds } from '../lib/history.js'
@@ -6,8 +9,11 @@ import { fmtDate, todayISO } from '../lib/format.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
 import { bwSheet, startFlow } from '../sheets.jsx'
 import { computeDayTotals } from '../lib/nutrition/totals.js'
+import { foodForEntry } from '../lib/nutrition/portions.js'
+import { getActiveTargets } from '../lib/targets.js'
 import { FoodSearchSheet } from './FoodSearchSheet.jsx'
 import { PhotoEstimateSheet } from './PhotoEstimateSheet.jsx'
+import { PortionEditSheet } from './PortionEditSheet.jsx'
 import { ActivityLogSheet } from './ActivityLogSheet.jsx'
 import { Button } from './ui.jsx'
 import Icon from './Icon.jsx'
@@ -26,6 +32,7 @@ export const MEAL_SECTIONS = [
 ]
 
 export function WeightTargetCard({ S }) {
+  if (S?.showWeightCard === false) return null
   const weightGoal = getWeightGoalSummary(S)
   return (
     <section className="fmode-card fmode-weight-card" aria-label={t('Your main target')}>
@@ -49,11 +56,121 @@ export function WeightTargetCard({ S }) {
   )
 }
 
+export function MacroBarStrip({ totals = {}, targets = {} }) {
+  const prot = Math.round(totals.protein || totals.proteinG || 0)
+  const carbs = Math.round(totals.carbs || totals.carbsG || 0)
+  const fat = Math.round(totals.fat || totals.fatG || 0)
+
+  const protTarget = Math.max(1, Number(targets.proteinGrams) || 150)
+  const carbsTarget = Math.max(1, Number(targets.carbsGrams) || 200)
+  const fatTarget = Math.max(1, Number(targets.fatGrams) || 65)
+
+  const items = [
+    { key: 'protein', label: t('Protein'), val: prot, target: protTarget, color: 'var(--acc)' },
+    { key: 'carbs', label: t('Carbs'), val: carbs, target: carbsTarget, color: '#e7b36e' },
+    { key: 'fat', label: t('Fat'), val: fat, target: fatTarget, color: 'var(--blue)' }
+  ]
+
+  return (
+    <div className="fmode-macro-strip" aria-label={t('Macros')}>
+      {items.map(item => {
+        const pct = Math.min(100, Math.round((item.val / item.target) * 100))
+        return (
+          <div key={item.key} className="fmode-macro-item">
+            <div className="fmode-macro-head">
+              <span>{item.label}</span>
+              <strong>{item.val}<small>/{item.target}g</small></strong>
+            </div>
+            <div className="fmode-macro-track">
+              <span style={{ width: `${pct}%`, background: item.color }} />
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export function HydrationQuickCard({ date }) {
+  const S = useStore(s => s.S)
+  const days = useNutrition(s => s.days)
+  const addWater = useNutrition(s => s.addWater)
+  const toast = useUI(s => s.toast)
+
+  const targets = getActiveTargets(S)
+  const waterMl = Number(days[date]?.waterMl) || 0
+  const waterTarget = Math.max(500, Number(targets.waterMl) || 3000)
+  const pct = Math.min(100, Math.round((waterMl / waterTarget) * 100))
+
+  const add = ml => {
+    addWater(date, ml)
+    toast(t('{0} ml water added', ml))
+  }
+
+  return (
+    <section className="fmode-card fmode-hydration-card" aria-label={t('Hydration')}>
+      <div className="fmode-row-between">
+        <div className="fmode-hydration-info">
+          <span className="fmode-hydration-icon">
+            <Icon name="drop" />
+          </span>
+          <div>
+            <span className="fmode-eyebrow">{t('Hydration')}</span>
+            <strong className="fmode-hydration-val">
+              {(waterMl / 1000).toFixed(1)} <small>/ {(waterTarget / 1000).toFixed(1)} L</small>
+            </strong>
+          </div>
+        </div>
+        <div className="fmode-hydration-btns">
+          <button type="button" className="fmode-water-btn" onClick={() => add(250)}>
+            +250 ml
+          </button>
+          <button type="button" className="fmode-water-btn" onClick={() => add(500)}>
+            +500 ml
+          </button>
+        </div>
+      </div>
+      <div className="fmode-track water" role="progressbar" aria-valuemin={0} aria-valuemax={waterTarget} aria-valuenow={Math.min(waterMl, waterTarget)}>
+        <span style={{ width: `${pct}%` }} />
+      </div>
+    </section>
+  )
+}
+
 export function MealRowsList({ date, entries = [] }) {
   const openSheet = useUI(s => s.openSheet)
+  const toast = useUI(s => s.toast)
+  const updateEntryPortion = useNutrition(s => s.updateEntryPortion)
+  const deleteFood = useNutrition(s => s.deleteFood)
+  const logFood = useNutrition(s => s.logFood)
+  const [expanded, setExpanded] = useState({})
 
   const openMealSearch = mealKey => {
     openSheet(close => <FoodSearchSheet meal={mealKey} date={date} close={close} />)
+  }
+
+  const openEntryEdit = entry => {
+    openSheet(close => (
+      <PortionEditSheet
+        entry={entry}
+        onSave={updated => {
+          updateEntryPortion(date, entry.id, updated.foodRef, updated.qty, updated.unit, updated.meal)
+          toast(t('Portion updated'))
+        }}
+        onDelete={() => {
+          deleteFood(date, entry.id)
+          toast(t('Food deleted'), {
+            action: t('Undo'),
+            onAction: () => logFood(date, entry.meal, foodForEntry(entry), entry.qty, entry.unit)
+          })
+        }}
+        close={close}
+      />
+    ))
+  }
+
+  const toggleMeal = mealKey => {
+    setExpanded(prev => ({ ...prev, [mealKey]: !prev[mealKey] }))
   }
 
   return (
@@ -67,27 +184,78 @@ export function MealRowsList({ date, entries = [] }) {
         const summary = mealEntries.length
           ? mealEntries.map(e => e.name).join(' · ')
           : t('Tap to add food')
+        const isExpanded = mealEntries.length > 0 && !!expanded[meal.key]
+
+        const onHeaderClick = () => {
+          if (mealEntries.length > 0) toggleMeal(meal.key)
+          else openMealSearch(meal.key)
+        }
 
         return (
-          <button
-            key={meal.key}
-            type="button"
-            className="fmode-meal-row"
-            onClick={() => openMealSearch(meal.key)}
-          >
-            <span className="fmode-meal-icon">
-              <Icon name={meal.icon} />
-            </span>
-            <span className="fmode-meal-copy">
-              <strong>{t(meal.label)}</strong>
-              <small>{summary}</small>
-            </span>
-            {mealKcal > 0 ? (
-              <strong className="fmode-meal-kcal">{mealKcal.toLocaleString()} kcal</strong>
-            ) : (
-              <span className="fmode-meal-add">{t('Add')}</span>
+          <div key={meal.key} className={'fmode-meal-card' + (isExpanded ? ' is-expanded' : '')}>
+            <div
+              role="button"
+              tabIndex={0}
+              className="fmode-meal-row"
+              aria-expanded={mealEntries.length > 0 ? isExpanded : undefined}
+              onClick={onHeaderClick}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onHeaderClick()
+                }
+              }}
+            >
+              <span className="fmode-meal-icon">
+                <Icon name={meal.icon} />
+              </span>
+              <span className="fmode-meal-copy">
+                <strong>{t(meal.label)}</strong>
+                <small>{summary}</small>
+              </span>
+              <div className="fmode-meal-right">
+                {mealKcal > 0 && (
+                  <strong className="fmode-meal-kcal">{mealKcal.toLocaleString()} kcal</strong>
+                )}
+                <button
+                  type="button"
+                  className="fmode-meal-add-btn"
+                  aria-label={t('Add to {0}', t(meal.label))}
+                  onClick={e => {
+                    e.stopPropagation()
+                    openMealSearch(meal.key)
+                  }}
+                >
+                  <Icon name="plus" />
+                  <span>{t('Add')}</span>
+                </button>
+              </div>
+            </div>
+
+            {isExpanded && (
+              <div className="fmode-meal-items">
+                {mealEntries.map(entry => {
+                  const kcal = Math.round(entry.nutrients?.calories ?? entry.nutrients?.kcal ?? 0)
+                  const prot = Math.round((entry.nutrients?.protein ?? entry.nutrients?.proteinG ?? 0) * 10) / 10
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      className="fmode-meal-entry"
+                      onClick={() => openEntryEdit(entry)}
+                    >
+                      <span className="fmode-meal-entry-main">
+                        <strong>{entry.name}</strong>
+                        <small>{entry.qty} {entry.unit} · {prot}g P</small>
+                      </span>
+                      <span className="fmode-meal-entry-kcal">{kcal} kcal</span>
+                      <Icon name="chevronRight" />
+                    </button>
+                  )
+                })}
+              </div>
             )}
-          </button>
+          </div>
         )
       })}
     </div>
@@ -200,10 +368,10 @@ export function CalorieBurnCard({ S, date, showEntries = false }) {
   )
 }
 
-export function LogSportButton({ label }) {
+export function LogSportButton({ date, label }) {
   const openSheet = useUI(s => s.openSheet)
   const openActivityLog = () => {
-    openSheet(close => <ActivityLogSheet close={close} initialCategory="all" />)
+    openSheet(close => <ActivityLogSheet close={close} initialCategory="all" initialDate={date} />)
   }
   return (
     <button type="button" className="fmode-sport-cta" onClick={openActivityLog}>
@@ -213,12 +381,16 @@ export function LogSportButton({ label }) {
   )
 }
 
-export function DayTrainingCard({ S, date, eyebrowLabel, onEditPlan }) {
+export function DayTrainingCard({ S, date, eyebrowLabel, onEditPlan, compact = false }) {
+  const nav = useNavigate()
   const routines = effectiveRoutines(S, date)
   const routineName = routines.map(r => r.name).join(' + ')
   const exercises = routines.flatMap(r => r.ex || [])
   const hasExercises = exercises.length > 0
   const today = todayISO()
+  const activeToday = !!S.active && date === today
+  const shownExercises = compact ? exercises.slice(0, 3) : exercises
+  const extraCount = exercises.length - shownExercises.length
 
   const formatExName = id => {
     const found = EXIDX[id]
@@ -233,7 +405,7 @@ export function DayTrainingCard({ S, date, eyebrowLabel, onEditPlan }) {
           <span className="fmode-eyebrow">
             {eyebrowLabel || (date === today ? t('Today') : fmtDate(date, { weekday: 'long', month: 'short', day: 'numeric' }))}
           </span>
-          <h2>{hasExercises ? routineName : t('Rest day')}</h2>
+          <h2>{activeToday ? (S.active.name || t('Workout in progress')) : hasExercises ? routineName : t('Rest day')}</h2>
         </div>
         {onEditPlan && (
           <button type="button" className="fmode-inline-link" onClick={onEditPlan}>
@@ -243,26 +415,31 @@ export function DayTrainingCard({ S, date, eyebrowLabel, onEditPlan }) {
         )}
       </div>
 
-      {hasExercises ? (
+      {hasExercises || activeToday ? (
         <>
-          <div className="fmode-exercise-list">
-            {exercises.map((ex, idx) => (
-              <div key={`${ex.id}-${idx}`} className="fmode-exercise-row">
-                <span className="fmode-exercise-num">{idx + 1}</span>
-                <span className="fmode-exercise-name">{formatExName(ex.id)}</span>
-                <span className="fmode-exercise-sets">
-                  {ex.sets || 3} × {ex.reps || '8–10'}
-                </span>
-              </div>
-            ))}
-          </div>
+          {shownExercises.length > 0 && (
+            <div className="fmode-exercise-list">
+              {shownExercises.map((ex, idx) => (
+                <div key={`${ex.id}-${idx}`} className="fmode-exercise-row">
+                  <span className="fmode-exercise-num">{idx + 1}</span>
+                  <span className="fmode-exercise-name">{formatExName(ex.id)}</span>
+                  <span className="fmode-exercise-sets">
+                    {ex.sets || 3} × {ex.reps || '8–10'}
+                  </span>
+                </div>
+              ))}
+              {extraCount > 0 && (
+                <div className="fmode-exercise-more">+{extraCount} {t('more')}</div>
+              )}
+            </div>
+          )}
           <Button
             variant="primary"
             trailingIcon="arrowRight"
             className="fmode-full-btn"
-            onClick={() => startFlow(effectiveRoutineIds(S, date))}
+            onClick={() => (activeToday ? nav('/workout') : startFlow(effectiveRoutineIds(S, date)))}
           >
-            {t('Start workout')}
+            {activeToday ? t('Resume workout') : t('Start workout')}
           </Button>
         </>
       ) : (

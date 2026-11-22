@@ -7,14 +7,15 @@ import { dateLocale, t } from '../lib/i18n.js'
 import { computeDayTotals } from '../lib/nutrition/totals.js'
 import { getActiveTargets } from '../lib/targets.js'
 import { getDailyBurnTarget, getDayBurnSummary } from '../lib/focus-mode.js'
-import { Brand } from './Brand.jsx'
-import { PlayerBadge } from './PlayerProgress.jsx'
+import { AppTopBar } from './AppTopBar.jsx'
 import { Segmented } from './ui.jsx'
 import Icon from './Icon.jsx'
 import {
   CalorieBurnCard,
   DayTrainingCard,
+  HydrationQuickCard,
   LogSportButton,
+  MacroBarStrip,
   MealRowsList
 } from './FocusModeCards.jsx'
 
@@ -122,10 +123,7 @@ export default function FullRoutinePlanView({ onEditRoutines }) {
 
   return (
     <div className="simple-home home-refined fmode-page">
-      <div className="home-app-bar">
-        <Brand />
-        <PlayerBadge />
-      </div>
+      <AppTopBar />
 
       <header className="simple-home-header">
         <div>
@@ -194,12 +192,14 @@ export default function FullRoutinePlanView({ onEditRoutines }) {
                 )}
               </span>
             </div>
+            <MacroBarStrip totals={dayTotals} targets={targets} />
           </section>
 
           <div className="fmode-section-head">
             <h3>{t('Meals')}</h3>
           </div>
           <MealRowsList date={selectedDate} entries={dayNutrition.entries || []} />
+          <HydrationQuickCard date={selectedDate} />
 
           <DayTrainingCard
             S={S}
@@ -209,7 +209,7 @@ export default function FullRoutinePlanView({ onEditRoutines }) {
           />
 
           <CalorieBurnCard S={S} date={selectedDate} showEntries />
-          <LogSportButton />
+          <LogSportButton date={selectedDate} />
         </>
       )}
 

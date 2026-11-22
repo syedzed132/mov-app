@@ -23,7 +23,7 @@ const STAT_OPTIONS = [
   { value: 'discipline', label: 'Discipline', met: 5.0, icon: 'shield' }
 ]
 
-export function ActivityLogSheet({ close, initialCategory = 'all' }) {
+export function ActivityLogSheet({ close, initialCategory = 'all', initialDate = null }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
@@ -41,7 +41,7 @@ export function ActivityLogSheet({ close, initialCategory = 'all' }) {
   // Session form state
   const [durationMin, setDurationMin] = useState(45)
   const [intensity, setIntensity] = useState('moderate')
-  const [date, setDate] = useState(todayISO())
+  const [date, setDate] = useState(initialDate || todayISO())
   const [notes, setNotes] = useState('')
 
   // Determine user weight in kg for realistic MET calorie formula

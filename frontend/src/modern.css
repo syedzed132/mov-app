@@ -20,11 +20,11 @@
 body, button, input, select, textarea { font-family: var(--font-app); }
 h1, h2, h3, h4, .h1, .big { font-family: inherit; }
 .mov-brand, .home-wordmark, .welcome-wordmark, .desktop-brand, .desktop-brand small { font-family: var(--font-app); }
-.mov-brand { font-weight: 800; }
+.mov-brand { font-weight: 700; }
 .mov3-bg-texture { opacity: .5; }
 .mov3-bg-texture svg > path { stroke-opacity: .13; }
 .hdr, .food-header { margin-top: 6px; margin-bottom: 26px; }
-.hdr h1, .food-header h1, .hd > .h1 { font-size: clamp(30px, 6vw, 40px); font-weight: 800; letter-spacing: -.055em; line-height: 1.12; }
+.hdr h1, .food-header h1, .hd > .h1 { font-size: clamp(30px, 6vw, 40px); font-weight: 700; letter-spacing: -.055em; line-height: 1.12; }
 .hdr .sub, .food-header p { font-size: 12px; line-height: 1.6; margin-top: 7px; color: var(--label-2); }
 .card, .cd, .sect-b, .list { border-color: var(--surface-edge); box-shadow: var(--surface-rim); }
 .card, .cd { border-radius: 24px; }
@@ -55,7 +55,7 @@ button:disabled { cursor: default; }
 .simple-home { max-width: none; }
 .simple-home-header { align-items: center; margin-bottom: 22px; gap: 14px; }
 .simple-home-header p { font-size: 10px; text-transform: none; letter-spacing: .01em; color: var(--label-2); margin-bottom: 7px; }
-.simple-home-header .home-plan-title { font-size: clamp(29px, 6.7vw, 43px); font-weight: 800; line-height: 1.12; letter-spacing: -.055em; text-wrap: pretty; }
+.simple-home-header .home-plan-title { font-size: clamp(29px, 6.7vw, 43px); font-weight: 700; line-height: 1.12; letter-spacing: -.055em; text-wrap: pretty; }
 .player-badge { min-width: 110px; min-height: 54px; border-radius: 18px; padding: 8px; gap: 7px; background: color-mix(in srgb,var(--surface) 90%, transparent); border-color: var(--surface-edge); box-shadow: none; }
 .player-avatar { width: 30px; height: 34px; border-radius: 12px; }
 .player-level-icon .icn { width: 18px; height: 18px; }
@@ -73,7 +73,7 @@ button:disabled { cursor: default; }
 .daily-workout .daily-icon { width: 29px; height: 29px; border-radius: 10px; background: #ff8a3d20; color: #ff9a5c; }
 .daily-workout .daily-icon .icn { width: 18px; height: 18px; }
 .daily-workout-copy { width: 62%; max-width: 440px; margin-bottom: 13px; }
-.daily-workout-copy h3 { font-size: clamp(32px,8vw,46px); font-weight: 800; line-height: 1.06; letter-spacing: -.055em; text-wrap: balance; }
+.daily-workout-copy h3 { font-size: clamp(32px,8vw,46px); font-weight: 700; line-height: 1.06; letter-spacing: -.055em; text-wrap: balance; }
 .daily-workout-copy p { max-width: 185px; color: #e1d5c9; font-size: 11px; line-height: 1.65; margin-top: 11px; }
 .workout-card-meta { display: flex; align-items: center; position: relative; margin: 0 0 22px; color: #d7cfc7; }
 .workout-card-meta > span { display: inline-flex; gap: 6px; align-items: center; font-size: 9px; }
@@ -92,7 +92,7 @@ button:disabled { cursor: default; }
 .daily-action-heading > button .icn { width: 10px; height: 10px; }
 .daily-metric-row { margin: 0 0 20px; min-height: 57px; align-items: start; }
 .daily-metric-row > div:first-child { position: relative; z-index: 1; }
-.daily-total { font-size: clamp(26px,7vw,37px); font-weight: 800; letter-spacing: -.055em; line-height: 1.1; margin-bottom: 5px; }
+.daily-total { font-size: clamp(26px,7vw,37px); font-weight: 700; letter-spacing: -.055em; line-height: 1.1; margin-bottom: 5px; }
 .daily-total small { font-size: 10px; font-weight: 500; }
 .daily-target { max-width: 100px; color: var(--label-2); font-size: 9px; line-height: 1.5; }
 .daily-metric-row > .water-glass { position: absolute; inset-inline-end: -4px; top: -5px; width: 44px; height: 65px; margin: 0; opacity: .55; }
@@ -105,7 +105,7 @@ button:disabled { cursor: default; }
 /* Training gets an image-led entry point and distinct, tappable routine cards. */
 .s-workouts .training-start-card { padding: 24px; min-height: 285px; background-image: linear-gradient(90deg,#131414ef,#13141455),var(--workout-cover,url('/images/training-editorial.webp')); background-position: var(--workout-cover-position,72% 30%); background-size: cover; border: 1px solid #ffffff15; color: #faf7f3; border-radius: 26px; }
 .training-start-card .training-eyebrow { color: #ff9a5c; font-size: 9px; }
-.s-workouts .training-start-card h2 { max-width: 63%; margin: 28px 0 12px; font-size: 32px; font-weight: 800; letter-spacing: -.05em; }
+.s-workouts .training-start-card h2 { max-width: 63%; margin: 28px 0 12px; font-size: 32px; font-weight: 700; letter-spacing: -.05em; }
 .s-workouts .training-start-card p { max-width: 64%; font-size: 11px; color: #e1d5c9; line-height: 1.65; margin-bottom: 24px; }
 .s-workouts .training-start-card .btn { width: 100%; border-radius: 14px; min-height: 45px; font-size: 12px; }
 .s-workouts .training-start-card .btn.secondary { background: #141414b3; border-color: #ffffff26; color: #faf7f3; backdrop-filter: blur(12px); }
@@ -126,7 +126,7 @@ button:disabled { cursor: default; }
 
 /* Fuel, progress, planning and account screens share the same surface language. */
 .s-food .diary-nutrition { padding: 23px; border: 1px solid var(--surface-edge); background: linear-gradient(140deg,color-mix(in srgb,var(--acc) 9%,var(--surface)),var(--surface)); border-radius: 25px; }
-.calorie-heading strong { font-size: 44px; font-weight: 800; letter-spacing: -.055em; }
+.calorie-heading strong { font-size: 44px; font-weight: 700; letter-spacing: -.055em; }
 .calorie-heading .k { font-size: 10px; text-transform: none; letter-spacing: .01em; }
 .calorie-heading strong small { font-size: 13px; }
 .diary-nutrition .daily-ring { width: 85px; height: 85px; }
@@ -135,9 +135,9 @@ button:disabled { cursor: default; }
 .meal-card .meal-icon { width: 36px; height: 36px; border-radius: 13px; background: var(--acc-soft); color: var(--acc); }
 .simple-date { font-size: 11px; }
 .simple-date .field { min-height: 38px; font-size: 11px; border-color: var(--surface-edge); }
-.meal-entry-intro h4, .meal-review-heading h4 { font-size: 24px; font-weight: 800; letter-spacing: -.045em; }
+.meal-entry-intro h4, .meal-review-heading h4 { font-size: 24px; font-weight: 700; letter-spacing: -.045em; }
 .meal-review-total { border-color: var(--surface-edge); box-shadow: none; }
-.meal-review-total strong { font-weight: 800; }
+.meal-review-total strong { font-weight: 700; }
 .meal-entry-intro p { font-size: 11px; }
 .meal-ai-option, .meal-review-item, .meal-entry-message, .meal-unresolved { border-color: var(--surface-edge); }
 .meal-save-area > .btn { border-radius: 15px; }
@@ -148,7 +148,7 @@ button:disabled { cursor: default; }
 .tiles .tile:nth-child(3) { animation-delay: .08s; }
 .tiles .tile:nth-child(4) { animation-delay: .12s; }
 .tiles .tile .l { font-size: 11px; color: var(--label-2); }
-.tiles .tile .v { font-size: 33px; font-weight: 800; letter-spacing: -.045em; margin-top: 12px; }
+.tiles .tile .v { font-size: 33px; font-weight: 700; letter-spacing: -.045em; margin-top: 12px; }
 .tiles .tile .l .icn { color: var(--acc); width: 15px; height: 15px; }
 .card > h2 { font-size: 16px; font-weight: 750; letter-spacing: -.03em; }
 .hm-c { transition: background .25s, transform .2s var(--motion-spring); }
@@ -161,7 +161,7 @@ button:disabled { cursor: default; }
 .plan-routine-cover > .icn { width: 19px; height: 19px; padding: 3px; position: absolute; left: 5px; bottom: 5px; border-radius: 6px; background: #161616c9; color: #ff9a5c; }
 .routine-editor-cover { height: 155px; margin-bottom: 16px; border-radius: 23px; background-image: linear-gradient(90deg,#121212bb,transparent),var(--workout-cover); background-size: cover; background-position: var(--workout-cover-position); border: 1px solid var(--surface-edge); animation: studio-surface .5s var(--motion-snap) backwards; }
 .sheet { background: var(--bg-el); border: 1px solid var(--surface-edge); border-bottom: 0; box-shadow: 0 -12px 55px #0003; }
-.sheet h3, .simple-sheet-header h3 { font-weight: 800; letter-spacing: -.045em; }
+.sheet h3, .simple-sheet-header h3 { font-weight: 700; letter-spacing: -.045em; }
 .sheet .grab { background: var(--label-4); width: 34px; height: 4px; opacity: .6; }
 .simple-menu details { background: var(--surface); border-color: var(--surface-edge); border-radius: 20px; }
 .simple-menu summary { padding: 17px; font-size: 14px; }
@@ -173,7 +173,7 @@ button:disabled { cursor: default; }
 .sect-h { font-size: 12px; letter-spacing: -.01em; }
 .searchf .field { border-radius: 16px; border-color: var(--surface-edge); min-height: 48px; }
 .tag, .st { font-size: 10px; }
-.onboarding-header h1 { font-family: inherit; font-weight: 800; letter-spacing: -.055em; }
+.onboarding-header h1 { font-family: inherit; font-weight: 700; letter-spacing: -.055em; }
 .onboarding-header p { font-size: 12px; line-height: 1.7; }
 
 /* Welcome uses the same photography as the workout cards. */
@@ -181,11 +181,11 @@ button:disabled { cursor: default; }
 .welcome-game-world { min-height: 315px; border-radius: 26px; overflow: hidden; margin: 22px 0 22px; background: linear-gradient(0deg,#11100f 0%,transparent 65%),url('/images/training-editorial.webp') 78% 36% / cover; animation: studio-surface .7s var(--motion-snap) backwards; }
 .welcome-game-world > * { display: none; }
 .welcome-game-world > .spark-intro { display: block; position: absolute; inset: auto 19px 20px; width: auto; margin: 0; color: #fff7ef; text-align: start; font-size: 11px; font-weight: 750; letter-spacing: .01em; }
-.welcome-pitch h1 { font-family: inherit; font-style: normal; font-size: 47px; font-weight: 800; line-height: 1.04; letter-spacing: -.065em; }
+.welcome-pitch h1 { font-family: inherit; font-style: normal; font-size: 47px; font-weight: 700; line-height: 1.04; letter-spacing: -.065em; }
 .welcome-pitch p { font-size: 12px; }
 .welcome-pitch { margin-bottom: 24px; }
 .welcome-actions > .btn { min-height: 49px; border-radius: 15px; }
-.welcome-actions > .welcome-create-profile { min-height: 56px; padding: 16px 21px; font-size: 15px; font-weight: 800; justify-content: space-between; }
+.welcome-actions > .welcome-create-profile { min-height: 56px; padding: 16px 21px; font-size: 15px; font-weight: 700; justify-content: space-between; }
 .s-welcome .welcome-game-world { min-height: 0; height: clamp(225px,31dvh,285px); }
 .welcome-links button { font-size: 11px; }
 .welcome-edition { font-size: 8px; }
@@ -198,7 +198,7 @@ button:disabled { cursor: default; }
 .home-app-bar .player-avatar { width: 27px; height: 30px; border-radius: 10px; }
 .home-refined .simple-home-header { margin-bottom: 14px; }
 .home-refined .simple-home-header p { font-size: 11px; margin-bottom: 7px; line-height: 1.5; }
-.home-refined .home-plan-title { font-size: clamp(30px,7.7vw,41px); font-weight: 800; }
+.home-refined .home-plan-title { font-size: clamp(30px,7.7vw,41px); font-weight: 700; }
 .home-next-session { display: flex; align-items: center; gap: 8px; width: 100%; text-align: start; margin: 0 0 19px; min-height: 33px; padding: 0; font-size: 10px; color: var(--label-2); }
 .home-next-session > span { font-size: 9px; padding: 5px 7px; border-radius: 7px; background: var(--acc-soft); color: var(--acc); white-space: nowrap; }
 .home-next-session b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; color: var(--label); }
@@ -287,7 +287,7 @@ details[open] > :not(summary) { animation: studio-disclosure .25s var(--motion-s
 }
 @media (min-width:900px) {
   .home-refined { position: relative; }
-  .home-refined .simple-home-header { padding-inline-end: 150px; }
+  .home-refined .simple-home-header { padding-inline-end: 205px; }
   .home-app-bar { position: absolute; top: 0; inset-inline-end: 0; margin: 0; }
   .home-app-bar > .mov-brand { display: none; }
   .home-app-bar .brand-mark { width: 27px; height: 27px; }
@@ -321,7 +321,7 @@ details[open] > :not(summary) { animation: studio-disclosure .25s var(--motion-s
   .home-refined { position: relative; }
   .home-app-bar { position: absolute; top: 0; inset-inline-end: 0; margin: 0; }
   .home-app-bar > .mov-brand { display: none; }
-  .home-refined .simple-home-header { padding-inline-end: 118px; margin-bottom: 11px; }
+  .home-refined .simple-home-header { padding-inline-end: 172px; margin-bottom: 11px; }
   .home-refined .simple-home-header p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .home-refined .home-plan-title { font-size: 28px; }
   .home-next-session { min-height: 28px; margin-bottom: 14px; }

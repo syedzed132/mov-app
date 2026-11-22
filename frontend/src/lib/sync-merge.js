@@ -880,6 +880,13 @@ export function mergeStates(a0, b0, { prefer } = {}) {
   for (const f of ['routines', 'customEx', 'equipProfiles', 'gymCards']) {
     if (list(n[f]).length || list(o[f]).length) out[f] = (f === 'routines' ? unionByNeighbours : unionById)(n[f], o[f]).map(clone)
   }
+  if (list(n.activities).length || list(o.activities).length) {
+    out.activities = unionById(n.activities, o.activities).map(clone)
+      .sort((x, y) => String(y.d || '').localeCompare(String(x.d || '')) || (y.createdAt || 0) - (x.createdAt || 0))
+  }
+  if (list(n.customActivities).length || list(o.customActivities).length) {
+    out.customActivities = unionById(n.customActivities, o.customActivities).map(clone)
+  }
   // The routines in the order chosen last (`edited.routineOrder`), the newer copy's without a
   // stamp to tell; one only the other copy has still goes next to its neighbour there. Each entry
   // is still the newer copy's version here, merged with the other's below.

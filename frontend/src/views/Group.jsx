@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store/useStore.js'
+import { useUI } from '../store/useUI.js'
 import { useNutrition } from '../store/useNutrition.js'
 import { workoutDay } from '../lib/history.js'
 import { todayISO } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
-import { Brand } from '../components/Brand.jsx'
-import { PlayerBadge } from '../components/PlayerProgress.jsx'
-import { Segmented } from '../components/ui.jsx'
+import { AppTopBar } from '../components/AppTopBar.jsx'
+import Icon from '../components/Icon.jsx'
+import { Button, Segmented } from '../components/ui.jsx'
 import { getFocusMode } from '../lib/focus-mode.js'
 import { InviteFriendsCard } from './GoFull.jsx'
 import './focus-modes.css'
@@ -27,8 +28,13 @@ const SAMPLE_FAMILY = [
 
 export default function Group() {
   const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
   const nutritionDays = useNutrition(s => s.days)
   const [tab, setTab] = useState('friends')
+  const [adding, setAdding] = useState(false)
+  const [memberName, setMemberName] = useState('')
+  const [memberPct, setMemberPct] = useState('75')
   const focusMode = getFocusMode(S)
 
   const monthStats = useMemo(() => {
@@ -90,12 +96,52 @@ export default function Group() {
     }
   }, [S, nutritionDays, focusMode])
 
+  const customMembers = Array.isArray(S?.groupMembers?.[tab]) ? S.groupMembers[tab] : []
+
   const rankedMembers = useMemo(() => {
     const base = tab === 'family' ? SAMPLE_FAMILY : SAMPLE_FRIENDS
     const youEntry = { id: 'you', name: t('You'), initial: 'Y', pct: monthStats.pct, isYou: true }
-    const combined = [...base, youEntry].sort((a, b) => b.pct - a.pct || (a.isYou ? -1 : 1))
+    const combined = [...base, ...customMembers, youEntry].sort((a, b) => b.pct - a.pct || (a.isYou ? -1 : 1))
     return combined.map((member, idx) => ({ ...member, rank: idx + 1 }))
-  }, [tab, monthStats.pct])
+  }, [tab, monthStats.pct, customMembers])
+
+  const addMember = e => {
+    e.preventDefault()
+    const cleanName = memberName.trim()
+    if (!cleanName) {
+      toast(t('Enter a name'))
+      return
+    }
+    const rawPct = memberPct.trim() === '' ? 75 : Number(memberPct)
+    const pct = Math.max(0, Math.min(100, Math.round(Number.isFinite(rawPct) ? rawPct : 75)))
+    const entry = {
+      id: 'gm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      name: cleanName,
+      initial: cleanName[0].toUpperCase(),
+      pct,
+      custom: true
+    }
+    update(draft => {
+      if (!draft.groupMembers || typeof draft.groupMembers !== 'object') {
+        draft.groupMembers = { friends: [], family: [] }
+      }
+      const list = Array.isArray(draft.groupMembers[tab]) ? draft.groupMembers[tab] : []
+      draft.groupMembers[tab] = [...list, entry]
+    })
+    setMemberName('')
+    setMemberPct('75')
+    setAdding(false)
+    toast(t('{0} added to group', cleanName))
+  }
+
+  const removeMember = id => {
+    update(draft => {
+      if (!draft.groupMembers || typeof draft.groupMembers !== 'object') return
+      const list = Array.isArray(draft.groupMembers[tab]) ? draft.groupMembers[tab] : []
+      draft.groupMembers[tab] = list.filter(m => m.id !== id)
+    })
+    toast(t('Member removed'))
+  }
 
   const youMember = rankedMembers.find(m => m.isYou) || { rank: rankedMembers.length, pct: monthStats.pct }
   const aboveMember = rankedMembers.find(m => m.rank === youMember.rank - 1)
@@ -130,10 +176,7 @@ export default function Group() {
 
   return (
     <div className="simple-home home-refined fmode-page">
-      <div className="home-app-bar">
-        <Brand />
-        <PlayerBadge />
-      </div>
+      <AppTopBar />
 
       <header className="simple-home-header">
         <div>
@@ -155,7 +198,16 @@ export default function Group() {
       />
 
       <section className="fmode-group-banner" aria-label={t('Monthly progress')}>
-        <div className="fmode-group-eyebrow">{t('THIS MONTH')}</div>
+        <div className="fmode-row-between">
+          <div className="fmode-group-eyebrow">{t('THIS MONTH')}</div>
+          <span className="fmode-mode-badge">
+            {focusMode === 'calories'
+              ? t('Calorie count')
+              : focusMode === 'exercise'
+                ? t('Exercise')
+                : t('Full routine')}
+          </span>
+        </div>
         <h2>{t('You have achieved {0}% of your target', monthStats.pct)}</h2>
         <div className="fmode-group-progress">
           <span style={{ width: `${monthStats.pct}%` }} />
@@ -199,8 +251,62 @@ export default function Group() {
                 </div>
               </div>
               <strong className="fmode-rank-pct">{member.pct}%</strong>
+              {member.custom && (
+                <button
+                  type="button"
+                  className="iconbtn sm fmode-rank-rm"
+                  aria-label={t('Remove {0}', member.name)}
+                  onClick={() => removeMember(member.id)}
+                >
+                  <Icon name="xmark" />
+                </button>
+              )}
             </div>
           ))}
+        </div>
+
+        <div className="fmode-group-add">
+          {!adding ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon="plus"
+              onClick={() => setAdding(true)}
+            >
+              {t('Add member')}
+            </Button>
+          ) : (
+            <form className="fmode-group-add-form" onSubmit={addMember}>
+              <input
+                type="text"
+                className="field"
+                value={memberName}
+                onChange={e => setMemberName(e.target.value)}
+                placeholder={t('Member name')}
+                aria-label={t('Member name')}
+              />
+              <input
+                type="number"
+                min={0}
+                max={100}
+                className="field fmode-group-pct-input"
+                value={memberPct}
+                onChange={e => setMemberPct(e.target.value)}
+                aria-label={t('Target percentage')}
+              />
+              <Button type="submit" variant="primary" size="sm">
+                {t('Add')}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setAdding(false)}
+              >
+                {t('Cancel')}
+              </Button>
+            </form>
+          )}
         </div>
 
         <p className="fmode-group-footnote">

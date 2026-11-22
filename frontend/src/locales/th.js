@@ -2599,4 +2599,8 @@ export default {
   'Just for this phone. Some home screens take a moment to catch up.': 'เฉพาะโทรศัพท์เครื่องนี้ หน้าจอโฮมบางแบบต้องใช้เวลาสักครู่ถึงจะเปลี่ยน',
   'The icon could not be changed.': 'เปลี่ยนไอคอนไม่ได้',
   'Try the Halloween app icon': 'ลองไอคอนแอปฮาโลวีน',
+  'Appearance': 'ลักษณะที่ปรากฏ',
+  'App focus': 'โหมดแอป',
+  'Daily burn target': 'เป้าหมายเผาผลาญรายวัน',
+  'Download MOV App': 'ดาวน์โหลดแอป MOV',
 }

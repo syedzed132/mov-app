@@ -35,11 +35,14 @@ import { Brand } from '../components/Brand.jsx'
 import { workoutArtStyle } from '../lib/workout-art.js'
 import { firstWorkoutSheet } from '../components/FirstWorkoutSheet.jsx'
 import { needsFirstWorkout } from '../lib/first-workout.js'
+import { AppTopBar } from '../components/AppTopBar.jsx'
 import { getDailyBurnTarget, getDayBurnSummary, getFocusMode } from '../lib/focus-mode.js'
 import {
   CalorieBurnCard,
   DayTrainingCard,
+  HydrationQuickCard,
   LogSportButton,
+  MacroBarStrip,
   MealRowsList,
   OpenPhotoEstimateButton,
   WeightTargetCard
@@ -582,10 +585,7 @@ export default function Home() {
 
   return (
     <div className="simple-home home-refined fmode-page" data-focus-mode={focusMode}>
-      <div className="home-app-bar">
-        <Brand />
-        <PlayerBadge />
-      </div>
+      <AppTopBar />
 
       <header className="simple-home-header">
         <div>
@@ -604,9 +604,15 @@ export default function Home() {
       {focusMode === 'calories' && (
         <>
           <section className="fmode-card fmode-cal-card" aria-label={t('Daily calories')}>
-            <div className="fmode-cal-hero">
-              <strong>{Math.abs(remainingKcal).toLocaleString()}</strong>
-              <span>{remainingKcal >= 0 ? t('kcal left') : t('kcal over')}</span>
+            <div className="fmode-row-between">
+              <div className="fmode-cal-hero">
+                <strong>{Math.abs(remainingKcal).toLocaleString()}</strong>
+                <span>{remainingKcal >= 0 ? t('kcal left') : t('kcal over')}</span>
+              </div>
+              <button type="button" className="fmode-inline-link" onClick={() => nav('/food')}>
+                <span>{t('Food diary')}</span>
+                <Icon name="chevronRight" />
+              </button>
             </div>
             <div className="fmode-track" role="progressbar" aria-valuemin={0} aria-valuemax={targets.dailyCalories} aria-valuenow={Math.min(eatenKcal, targets.dailyCalories)}>
               <span style={{ width: `${calPct}%` }} />
@@ -615,16 +621,18 @@ export default function Home() {
               <span>{t('{0} eaten', eatenKcal.toLocaleString())}</span>
               <span>{t('Target {0}', targets.dailyCalories.toLocaleString())}</span>
             </div>
+            <MacroBarStrip totals={totals} targets={targets} />
           </section>
 
           <OpenPhotoEstimateButton date={today} />
           <MealRowsList date={today} entries={day.entries || []} />
+          <HydrationQuickCard date={today} />
         </>
       )}
 
       {focusMode === 'exercise' && (
         <>
-          <CalorieBurnCard S={S} date={today} showEntries={false} />
+          <CalorieBurnCard S={S} date={selectedDay} showEntries />
 
           <div className="fmode-week-strip" role="tablist" aria-label={t('Training week')}>
             {weekStripDays.map(item => (
@@ -649,7 +657,7 @@ export default function Home() {
             onEditPlan={() => nav('/plan')}
           />
 
-          <LogSportButton />
+          <LogSportButton date={selectedDay} />
         </>
       )}
 
@@ -698,13 +706,21 @@ export default function Home() {
                   : t('{0} kcal over', Math.abs(remainingKcal).toLocaleString())}
               </span>
             </div>
+            <MacroBarStrip totals={totals} targets={targets} />
           </section>
 
           <div className="fmode-section-head">
             <h3>{t('Food today')}</h3>
-            <OpenPhotoEstimateButton date={today} variant="inline" />
+            <div className="fmode-head-actions">
+              <button type="button" className="fmode-inline-link" onClick={() => nav('/food')}>
+                <span>{t('Diary')}</span>
+                <Icon name="chevronRight" />
+              </button>
+              <OpenPhotoEstimateButton date={today} variant="inline" />
+            </div>
           </div>
           <MealRowsList date={today} entries={day.entries || []} />
+          <HydrationQuickCard date={today} />
 
           <div className="fmode-section-head">
             <h3>{t('Burned today')}</h3>
@@ -713,8 +729,15 @@ export default function Home() {
               <Icon name="chevronRight" />
             </button>
           </div>
+          <DayTrainingCard
+            S={S}
+            date={today}
+            eyebrowLabel={t('Today’s training')}
+            onEditPlan={() => nav('/plan')}
+            compact
+          />
           <CalorieBurnCard S={S} date={today} showEntries />
-          <LogSportButton />
+          <LogSportButton date={today} />
         </>
       )}
 

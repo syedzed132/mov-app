@@ -2667,4 +2667,8 @@ export default {
   'Just for this phone. Some home screens take a moment to catch up.': 'শুধু এই ফোনের জন্য। কিছু হোম স্ক্রিন বুঝতে একটু সময় নেয়।',
   'The icon could not be changed.': 'আইকন বদলানো গেল না।',
   'Try the Halloween app icon': 'হ্যালোইন অ্যাপ আইকন চেষ্টা করুন',
+  'Appearance': 'চেহারা',
+  'App focus': 'অ্যাপের লক্ষ্য',
+  'Daily burn target': 'দৈনিক বার্ন লক্ষ্য',
+  'Download MOV App': 'MOV অ্যাপ ডাউনলোড করুন',
 }

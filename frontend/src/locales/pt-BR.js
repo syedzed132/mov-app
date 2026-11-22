@@ -1670,6 +1670,10 @@ export const PT_BR_OVERRIDES = {
   'App icon': 'Ícone do app',
   'Just for this phone. Some home screens take a moment to catch up.': 'Só para este celular. Algumas telas iniciais demoram um pouco para perceber.',
   'Try the Halloween app icon': 'Experimente o ícone de Halloween do app',
+  'Appearance': 'Aparência',
+  'App focus': 'Foco do app',
+  'Daily burn target': 'Meta diária de queima',
+  'Download MOV App': 'Baixar o app MOV',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

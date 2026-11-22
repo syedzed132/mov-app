@@ -2588,4 +2588,8 @@ export default {
   'Just for this phone. Some home screens take a moment to catch up.': 'सिर्फ़ इस फ़ोन के लिए। कुछ होम स्क्रीन को समझने में थोड़ा समय लगता है।',
   'The icon could not be changed.': 'आइकन बदला नहीं जा सका।',
   'Try the Halloween app icon': 'हैलोवीन ऐप आइकन आज़माएँ',
+  'Appearance': 'रूप-रंग',
+  'App focus': 'ऐप फ़ोकस',
+  'Daily burn target': 'दैनिक बर्न लक्ष्य',
+  'Download MOV App': 'MOV ऐप डाउनलोड करें',
 }

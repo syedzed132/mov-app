@@ -72,12 +72,14 @@ describe('root tab history', () => {
     expect(router.state.historyAction).toBe('REPLACE')
   })
 
-  it('preserves the workout chooser return path', async () => {
-    useStore.setState({ S: { ...useStore.getState().S, routines: [] } })
-    await tap('Start')
-    expect(router.state.location.pathname).toBe('/workout')
-    await go(-1)
-    expect(router.state.location.pathname).toBe('/home')
-    expect(onStart).not.toHaveBeenCalled()
+  it('switches to Group and to Go Full in non-full focus modes', async () => {
+    await tap('Group')
+    expect(router.state.location.pathname).toBe('/group')
+    expect(router.state.historyAction).toBe('REPLACE')
+
+    act(() => { useStore.getState().update(s => { s.focusMode = 'calories' }, false) })
+    await tap('Go Full')
+    expect(router.state.location.pathname).toBe('/go-full')
+    expect(router.state.historyAction).toBe('REPLACE')
   })
 })

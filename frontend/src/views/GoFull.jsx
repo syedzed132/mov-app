@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { Brand } from '../components/Brand.jsx'
-import { PlayerBadge } from '../components/PlayerProgress.jsx'
+import { AppTopBar } from '../components/AppTopBar.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
 import { getFocusMode, getInviteCode, setFocusModeInDraft } from '../lib/focus-mode.js'
@@ -14,22 +13,43 @@ export function InviteFriendsCard() {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const toast = useUI(s => s.toast)
+  const [copied, setCopied] = useState(false)
+  const copyTimer = useRef(null)
   const code = getInviteCode(S, user)
   const counted = Math.max(0, Math.min(5, Number(S?.inviteFriendsCount) || 0))
+
+  useEffect(() => () => {
+    if (copyTimer.current) clearTimeout(copyTimer.current)
+  }, [])
+
+  const markCopied = () => {
+    setCopied(true)
+    if (copyTimer.current) clearTimeout(copyTimer.current)
+    copyTimer.current = setTimeout(() => {
+      setCopied(false)
+      copyTimer.current = null
+    }, 2000)
+  }
 
   const handleShare = async () => {
     const shareText = t('Join me on MOV with code {0} for 20% off your first month.', code)
     try {
       if (navigator.share) {
         await navigator.share({ title: 'MOV', text: shareText, url: window.location.origin })
+        markCopied()
         return
       }
     } catch {
       // Fall back to clipboard
     }
     try {
-      await navigator.clipboard?.writeText(shareText)
-      toast(t('Invite code {0} copied to clipboard', code))
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText)
+        markCopied()
+        toast(t('Invite code {0} copied to clipboard', code))
+      } else {
+        toast(t('Invite code: {0}', code))
+      }
     } catch {
       toast(t('Invite code: {0}', code))
     }
@@ -55,8 +75,8 @@ export function InviteFriendsCard() {
         <span>{t('{0} of 5 friends counted', counted)}</span>
         <span>{t('Code {0}', code)}</span>
       </div>
-      <Button variant="secondary" icon="share" className="fmode-full-btn" onClick={handleShare}>
-        {t('Share my invite')}
+      <Button variant="secondary" icon={copied ? 'check' : 'share'} className="fmode-full-btn" onClick={handleShare}>
+        {copied ? t('Copied!') : t('Share my invite')}
       </Button>
     </section>
   )
@@ -104,10 +124,7 @@ export default function GoFull() {
 
   return (
     <div className="simple-home home-refined fmode-page">
-      <div className="home-app-bar">
-        <Brand />
-        <PlayerBadge />
-      </div>
+      <AppTopBar />
 
       <header className="simple-home-header">
         <div>

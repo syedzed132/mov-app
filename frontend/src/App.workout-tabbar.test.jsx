@@ -44,14 +44,16 @@ afterEach(() => {
 
 // The owner, 2026-10-14: no extra bottom button to complete or finish during a workout (#563 is
 // undone). The running workout has the whole screen again; Finish lives in its header.
-it('a running workout has no tab bar and no bottom action; minimized, the tabs and Resume are back', async () => {
+it('a running workout has no tab bar and no bottom action; minimized, the tabs and Resume bar are back', async () => {
   await act(async () => root.render(<App />))
   expect(host.querySelector('#tabbar')).toBeNull()
+  expect(host.querySelector('.active-workout-bar')).toBeNull()
   expect(document.body.classList.contains('no-tabbar')).toBe(true)
   await act(async () => host.querySelector('.whdr button[aria-label="Minimize"]').click())
   expect(host.querySelectorAll('#tabbar button')).toHaveLength(5)
-  expect(host.querySelector('#tabbar .start').getAttribute('aria-label')).toBe('Resume')
-  await act(async () => host.querySelector('#tabbar .start').click())
+  const resumeBtn = host.querySelector('.active-workout-bar button[aria-label="Resume"]')
+  expect(resumeBtn).toBeTruthy()
+  await act(async () => resumeBtn.click())
   expect(host.querySelector('#tabbar')).toBeNull()
   expect(useStore.getState().S.active.entries[0].sets.map(s => s.done)).toEqual([false, false])
 })

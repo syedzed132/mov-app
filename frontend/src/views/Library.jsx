@@ -69,7 +69,10 @@ export default function Library() {
 
   return <>
     <div className="hdr lib-hdr"><div><h1>{t('Exercises')}</h1></div>
-      <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
+      <div className="row" style={{ gap: 8 }}>
+        <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
+        <button className="iconbtn" onClick={() => nav('/settings')} aria-label={t('Settings')}><Icon name="gear" /></button>
+      </div>
       <div className="sub lib-count">{ownCount
         ? tn('{1} exercises + 1 of your own', '{1} exercises + {0} of your own', ownCount, EXDB.length)
         : t('{0} exercises to explore', EXDB.length)}</div>

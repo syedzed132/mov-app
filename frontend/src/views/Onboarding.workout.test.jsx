@@ -52,6 +52,7 @@ describe('Onboarding workout choice', () => {
   it('turns the reviewed suggestion into usable workouts by default for a new user', async () => {
     await renderReview()
     expect(host.querySelector('[aria-label="Add suggested workouts"]').getAttribute('aria-checked')).toBe('true')
+    await click('Choose my focus')
     await click('Let’s get moving')
     expect(state.store.S.routines).toHaveLength(4)
     expect(state.store.S.routines.every(r => r.ex.length > 0)).toBe(true)
@@ -64,6 +65,7 @@ describe('Onboarding workout choice', () => {
   it('lets a new user keep the training plan blank while saving their targets', async () => {
     await renderReview()
     await act(async () => host.querySelector('[aria-label="Add suggested workouts"]').click())
+    await click('Choose my focus')
     await click('Let’s get moving')
     expect(state.store.S.routines).toEqual([])
     expect(state.store.S.week).toEqual({})
@@ -78,6 +80,7 @@ describe('Onboarding workout choice', () => {
     await click('Continue')
     await click('Beginner')
     await click('Review my plan')
+    await click('Choose my focus')
     await click('Let’s get moving')
     expect(state.store.S.profile.sex).toBe('other')
     expect(state.store.S.goal.experience).toBe('beginner')
@@ -91,6 +94,7 @@ describe('Onboarding workout choice', () => {
     await renderReview()
     expect(host.querySelector('[aria-label="Add suggested workouts"]')).toBeNull()
     expect(host.textContent).toContain('Your existing routines and schedule will stay as they are.')
+    await click('Choose my focus')
     await click('Let’s get moving')
     expect(state.store.S.routines).toEqual(before.routines)
     expect(state.store.S.week).toEqual(before.week)
@@ -128,6 +132,7 @@ describe('Onboarding workout choice', () => {
     state.store.S.onboardedAt = 'skipped'
     state.store.S.setupDeferred = true
     await renderReview()
+    await click('Choose my focus')
     await click('Let’s get moving')
     expect(state.store.S.setupDeferred).toBeUndefined()
     expect(state.store.S.routines.length).toBeGreaterThan(0)
@@ -205,6 +210,7 @@ describe('Onboarding workout choice', () => {
     expect(host.querySelector(`[aria-label="Target weight in ${unit}"]`).value).toBe(target)
     await click('Continue')
     await click('Review my plan')
+    await click('Choose my focus')
     await click('Let’s get moving')
     expect(state.store.S.targetHistory.at(-1).inputs.weightKg).toBeCloseTo(Number(current.replace(',', '.')) / factor, 6)
     expect(state.store.S.goal.targetWeightKg).toBeCloseTo(Number(target) / factor, 6)
@@ -217,8 +223,18 @@ describe('Onboarding workout choice', () => {
     await click('Maintain')
     await click('Continue')
     await click('Review my plan')
+    await click('Choose my focus')
     await click('Let’s get moving')
     expect(state.store.S.goal.targetWeightKg).toBe(80)
     expect(state.store.S.targetHistory.at(-1).inputs.targetWeightKg).toBe(80)
+  })
+
+  it('lets the user pick a focus mode on Step 5 and saves dailyBurn', async () => {
+    await renderReview()
+    await click('Choose my focus')
+    await click('Daily calorie count')
+    await click('Let’s get moving')
+    expect(state.store.S.focusMode).toBe('calories')
+    expect(state.store.S.targets.dailyBurn).toBeGreaterThan(0)
   })
 })

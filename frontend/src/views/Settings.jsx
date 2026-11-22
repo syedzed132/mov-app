@@ -61,6 +61,7 @@ import { csvExportSheet } from '../components/CsvExportSheet.jsx'
 import GymReminderPage, { GymEditPage } from './GymReminder.jsx'
 import { readGymConfig } from '../lib/gym-reminder.js'
 import { THEMES, inSeason, seasonChoice, activeSeason } from '../lib/seasonal.js'
+import { FOCUS_MODES, getDailyBurnTarget, getFocusMode, setFocusModeInDraft } from '../lib/focus-mode.js'
 
 /* Settings (v1.3.11). The root is one screen: an account card, eleven rows that each open a page
    (/settings/<page>), and a search over every row. Rare things live one level further down
@@ -458,11 +459,13 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   const activeProfile = (S.equipProfiles || []).find(p => p.id === S.activeEquipId)
   const themeLabel = { dark: t('Dark'), light: t('Light'), system: t('System') }[S.theme || 'dark'] || t('Dark')
   // The value a root row shows, so most questions are answered without opening the page.
+  const focusMode = getFocusMode(S)
+  const focusPlanLabel = FOCUS_MODES.find(f => f.value === focusMode)?.planLabel || 'Full routine'
   const preview = {
     workout: () => (S.restSec > 0 ? t('{0} rest', fmtRest(S.restSec)) : t('No rest timer')) + ' · ' + layoutLabel,
     alerts: () => [S.sound ? t('Sound') : null, canVibrate && S.vibrate !== false ? t('Vibrate') : null, S.timerFlash ? t('Flash') : null].filter(Boolean).join(' · ') || t('Silent'),
     reminders: () => (S.reminder?.on ? (S.reminder.time || DEF.reminder?.time || '') : t('Off')),
-    plan: () => (mode === 'rotation' ? t('Rotation') : t('Fixed Week')) + ' · ' + shortWeekday(weekStartOf(S) === SUNDAY ? 0 : 1),
+    plan: () => (mode === 'rotation' ? t('Rotation') : t('Fixed Week')) + ' · ' + shortWeekday(weekStartOf(S) === SUNDAY ? 0 : 1) + ' · ' + t(focusPlanLabel),
     units: () => (S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : ownsNoDumbbells(S) ? t('Everything but dumbbells') : t('Everything')),
     look: () => themeLabel + ' · ' + accentLabel(S),
@@ -726,6 +729,21 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     </>,
 
     plan: () => <>
+      <Section title={t('App focus')} footer={t('Your logged workouts, meals and history are kept when you switch focus.')}>
+        <Row icon="target" iconTint="var(--acc)" title={t('App focus')} subtitle={t('Changes your Home layout and tabs.')}>
+          <Segmented className="seg-inline"
+            options={[{ value: 'calories', label: t('Calories') }, { value: 'exercise', label: t('Exercise') }, { value: 'full', label: t('Full') }]}
+            value={focusMode}
+            onChange={v => { update(s => { setFocusModeInDraft(s, v) }); toast(t('App focus updated')) }} />
+        </Row>
+        <SelectRow icon="flame" iconTint="var(--orange)" title={t('Daily burn target')}
+          value={getDailyBurnTarget(S)}
+          onChange={v => update(s => {
+            s.targets = { ...(s.targets || {}), dailyBurn: Number(v) }
+            s.dailyTargets = { ...(s.dailyTargets || {}), burnCalories: Number(v) }
+          })}
+          options={[300, 400, 500, 600, 750].map(kcal => ({ value: kcal, label: `${kcal} kcal` }))} />
+      </Section>
       <Section>
         {/* Fixed Week (S.week) or Rotation (the live queue, lib/queue.js + lib/rotation.js).
             Derived from the queue, never stored. */}

@@ -15,6 +15,7 @@ import '../training-flow.css'
 import { MeasurementUnitChoice, rememberWeightUnit } from '../components/UnitChoice.jsx'
 import { convertBodyWeight } from '../lib/units.js'
 import { heightInFeet, heightInCm } from '../lib/height-units.js'
+import { lastBW } from '../lib/history.js'
 import { todayISO } from '../lib/format.js'
 import {
   FOCUS_MODES,
@@ -45,7 +46,12 @@ export default function Onboarding() {
   // Keep editable weights in the displayed unit. Converting and rounding on every
   // keystroke loses empty fields and partial decimals, especially in pounds.
   const toDisplayWeight = kg => isLb ? Math.round(kg * 2.20462 * 10) / 10 : kg
-  const [displayWeight, setDisplayWeight] = useState(() => toDisplayWeight(previousInputs.weightKg || (isLb ? 81.6 : 80)))
+  const latestLoggedWeight = Array.isArray(S?.bodyweight) && S.bodyweight.length ? lastBW(S)?.w : null
+  const [displayWeight, setDisplayWeight] = useState(() => (
+    Number.isFinite(Number(latestLoggedWeight)) && Number(latestLoggedWeight) > 0
+      ? Number(latestLoggedWeight)
+      : toDisplayWeight(previousInputs.weightKg || (isLb ? 81.6 : 80))
+  ))
   const [displayTargetWeight, setDisplayTargetWeight] = useState(() => toDisplayWeight(S?.goal?.targetWeightKg || previousInputs.targetWeightKg || (isLb ? 74.8 : 75)))
   const weightKg = displayWeight == null ? null : isLb ? displayWeight / 2.20462 : displayWeight
   const targetWeightKg = displayTargetWeight == null ? null : isLb ? displayTargetWeight / 2.20462 : displayTargetWeight

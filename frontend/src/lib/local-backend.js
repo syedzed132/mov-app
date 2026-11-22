@@ -1104,27 +1104,41 @@ export async function localApi(rawPath, init = {}) {
   if (path === '/api/nutrition' && method === 'GET') {
     const acc = requireAccount()
     const index = readJson(NUTRITION_PREFIX + acc.id + '_index', {})
-    return { months: index }
+    const months = Object.keys(index).filter(m => /^\d{4}-\d{2}$/.test(m))
+    return { months }
   }
 
   if (path.startsWith('/api/nutrition/')) {
     const acc = requireAccount()
     const month = decodeURIComponent(path.slice('/api/nutrition/'.length))
     const key = `${NUTRITION_PREFIX}${acc.id}_${month}`
+    const libKey = `${NUTRITION_PREFIX}${acc.id}_library`
     if (method === 'GET') {
-      const doc = readJson(key, { data: { days: {} }, rev: 0 })
-      return doc
+      const doc = readJson(key, { days: {}, rev: 0 })
+      const library = readJson(libKey, {})
+      return {
+        days: doc.days || doc.data?.days || {},
+        library,
+        rev: doc.rev || 0,
+      }
     }
     if (method === 'PUT') {
-      const doc = readJson(key, { data: { days: {} }, rev: 0 })
+      const doc = readJson(key, { days: {}, rev: 0 })
       const nextRev = (doc.rev || 0) + 1
-      const nextData = body?.data || body || { days: {} }
-      const saved = { data: nextData, rev: nextRev }
-      writeJson(key, saved)
+      const nextDays = body?.days || body?.data?.days || {}
+      writeJson(key, { days: nextDays, rev: nextRev })
+      if (body?.library && typeof body.library === 'object') {
+        writeJson(libKey, body.library)
+      }
       const index = readJson(NUTRITION_PREFIX + acc.id + '_index', {})
       index[month] = nextRev
       writeJson(NUTRITION_PREFIX + acc.id + '_index', index)
-      return { ok: true, rev: nextRev, data: nextData }
+      return {
+        ok: true,
+        rev: nextRev,
+        days: nextDays,
+        library: (body?.library && typeof body.library === 'object') ? body.library : readJson(libKey, {}),
+      }
     }
   }
 
@@ -1230,8 +1244,12 @@ export async function localApi(rawPath, init = {}) {
     const accounts = getAccounts()
     const entries = accounts.map((a, idx) => {
       const doc = readJson(DATA_PREFIX + a.id, { state: null })
-      const workoutsCount = Array.isArray(doc?.state?.W) ? doc.state.W.length : 0
-      const totalXp = workoutsCount * 250 + 500
+      const st = doc?.state || {}
+      const workoutsCount = Array.isArray(st.workouts) ? st.workouts.length : 0
+      const activityXp = Array.isArray(st.activities)
+        ? st.activities.reduce((s, act) => s + (act.xpEarned || 40), 0)
+        : 0
+      const totalXp = workoutsCount * 250 + activityXp + 500
       return {
         id: a.id,
         rank: idx + 1,
@@ -1240,8 +1258,8 @@ export async function localApi(rawPath, init = {}) {
         title: workoutsCount >= 10 ? 'Vanguard' : workoutsCount >= 3 ? 'Contender' : 'Rookie',
         formIcon: 'person',
         totalXp,
-        weeklyXp: Math.min(totalXp, workoutsCount * 250 + 250),
-        streakDays: Math.max(1, Math.min(workoutsCount, 14)),
+        weeklyXp: Math.min(totalXp, workoutsCount * 250 + activityXp + 250),
+        streakDays: Math.max(1, Math.min(workoutsCount + (Array.isArray(st.activities) ? st.activities.length : 0), 14)),
       }
     })
     const userRank = acc ? entries.find(e => e.id === acc.id) || null : null

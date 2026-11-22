@@ -49,7 +49,12 @@ export function computeFoodLoggingStats(nutritionDays) {
 export default function FocusStatsChartCard({ S }) {
   const nutritionDays = useNutrition(s => s.days)
   const [period, setPeriod] = useState('daily')
+  const [selectedKey, setSelectedKey] = useState(null)
   const focusMode = getFocusMode(S)
+  const changePeriod = next => {
+    setPeriod(next)
+    setSelectedKey(null)
+  }
   const targets = getActiveTargets(S)
   const calTarget = targets.dailyCalories
   const burnTarget = getDailyBurnTarget(S)
@@ -176,6 +181,7 @@ export default function FocusStatsChartCard({ S }) {
 
   const calTargetPct = Math.min(92, Math.max(8, Math.round((calTarget / chartData.maxVal) * 100)))
   const burnTargetPct = Math.min(92, Math.max(8, Math.round((burnTarget / chartData.maxVal) * 100)))
+  const selectedBucket = selectedKey ? chartData.buckets.find(b => b.key === selectedKey) || null : null
 
   return (
     <section className="card fmode-stats-chart-card" aria-label={cardTitle}>
@@ -187,7 +193,7 @@ export default function FocusStatsChartCard({ S }) {
       <Segmented
         className="seg-range"
         value={period}
-        onChange={setPeriod}
+        onChange={changePeriod}
         options={[
           { value: 'daily', label: t('Daily') },
           { value: 'weekly', label: t('Weekly') },
@@ -196,6 +202,34 @@ export default function FocusStatsChartCard({ S }) {
       />
 
       <div className="fmode-barchart">
+        {selectedBucket && (
+          <div className="fmode-barchart-callout" role="status">
+            <strong>{selectedBucket.label}</strong>
+            <div className="fmode-barchart-callout-vals">
+              {focusMode !== 'exercise' && (
+                <span>
+                  {t('Eaten')}: <b>{selectedBucket.eaten.toLocaleString()} kcal</b>
+                </span>
+              )}
+              {focusMode !== 'calories' && (
+                <span>
+                  {t('Burned')}: <b>{selectedBucket.burned.toLocaleString()} kcal</b>
+                </span>
+              )}
+              <span className="muted">
+                {focusMode === 'exercise'
+                  ? selectedBucket.burned >= burnTarget
+                    ? t('Target reached')
+                    : t('{0} kcal to target', Math.max(0, burnTarget - selectedBucket.burned).toLocaleString())
+                  : selectedBucket.eaten === 0
+                    ? t('No meals logged')
+                    : selectedBucket.eaten <= calTarget * 1.08
+                      ? t('On target')
+                      : t('{0} kcal over', Math.max(0, selectedBucket.eaten - calTarget).toLocaleString())}
+              </span>
+            </div>
+          </div>
+        )}
         <div className="fmode-barchart-plot">
           {focusMode !== 'exercise' && (
             <div
@@ -214,12 +248,19 @@ export default function FocusStatsChartCard({ S }) {
             </div>
           )}
 
-          <div className="fmode-barchart-cols">
+          <div className={`fmode-barchart-cols${selectedBucket ? ' has-selection' : ''}`}>
             {chartData.buckets.map(bucket => {
               const eatenH = Math.min(100, Math.round((bucket.eaten / chartData.maxVal) * 100))
               const burnH = Math.min(100, Math.round((bucket.burned / chartData.maxVal) * 100))
+              const isSelected = selectedBucket?.key === bucket.key
               return (
-                <div key={bucket.key} className="fmode-barchart-col">
+                <button
+                  key={bucket.key}
+                  type="button"
+                  className={`fmode-barchart-col${isSelected ? ' is-selected' : ''}`}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedKey(prev => (prev === bucket.key ? null : bucket.key))}
+                >
                   <div className="fmode-barchart-bars">
                     {focusMode !== 'exercise' && (
                       <span
@@ -237,7 +278,7 @@ export default function FocusStatsChartCard({ S }) {
                     )}
                   </div>
                   <small className="fmode-barchart-lbl">{bucket.label}</small>
-                </div>
+                </button>
               )
             })}
           </div>

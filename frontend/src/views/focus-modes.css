@@ -1169,3 +1169,454 @@
   font-size: 11px;
   color: var(--label-2);
 }
+
+/* App Top Bar + Persistent Active Workout Bar */
+.app-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-settings-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid var(--surface-edge);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  color: var(--label);
+  cursor: pointer;
+}
+
+.app-settings-btn .icn {
+  width: 20px;
+  height: 20px;
+}
+
+.app-settings-btn .tab-dot {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+}
+
+.active-workout-bar {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(96px + var(--sab));
+  z-index: 55;
+  max-width: 440px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--acc-line);
+  background: color-mix(in srgb, var(--bg-el) 94%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+body.resting .active-workout-bar {
+  bottom: calc(172px + var(--sab));
+}
+
+.active-workout-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.active-workout-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--acc);
+}
+
+.active-workout-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.active-workout-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.active-workout-copy small {
+  font-size: 11px;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.active-workout-cta {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Macro Strip & Hydration Card */
+.fmode-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fmode-macro-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-edge);
+}
+
+.fmode-macro-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fmode-macro-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--label-2);
+}
+
+.fmode-macro-head strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+.fmode-macro-head small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+
+.fmode-macro-track {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.fmode-macro-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.25s ease;
+}
+
+.fmode-hydration-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fmode-hydration-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fmode-hydration-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #64b5f6 16%, transparent);
+  color: #64b5f6;
+}
+
+.fmode-hydration-icon .icn {
+  width: 18px;
+  height: 18px;
+}
+
+.fmode-hydration-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fmode-hydration-val small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+
+.fmode-hydration-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fmode-water-btn {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--surface-edge);
+  background: var(--surface-2);
+  color: var(--label);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fmode-track.water > span {
+  background: #64b5f6;
+}
+
+/* Expandable Meal Cards */
+.fmode-meal-card {
+  border-radius: 18px;
+  border: 1px solid var(--surface-edge);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.fmode-meal-card .fmode-meal-row {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.fmode-meal-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.fmode-meal-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--surface-edge);
+  background: var(--surface-2);
+  color: var(--acc);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fmode-meal-add-btn .icn {
+  width: 13px;
+  height: 13px;
+}
+
+.fmode-meal-items {
+  border-top: 1px solid var(--surface-edge);
+  display: grid;
+}
+
+.fmode-meal-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  border-top: 1px solid var(--surface-edge);
+  background: transparent;
+  color: var(--label);
+  text-align: start;
+  cursor: pointer;
+}
+
+.fmode-meal-entry:first-child {
+  border-top: 0;
+}
+
+.fmode-meal-entry-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fmode-meal-entry-main strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fmode-meal-entry-main small {
+  font-size: 11px;
+  color: var(--label-2);
+}
+
+.fmode-meal-entry-kcal {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.fmode-meal-entry .icn {
+  width: 14px;
+  height: 14px;
+  color: var(--label-3);
+}
+
+.fmode-exercise-more {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label-2);
+  padding: 4px 0 2px;
+}
+
+/* Interactive Chart Callout & Group Enhancements */
+.fmode-barchart-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 12px;
+}
+
+.fmode-barchart-callout-vals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+button.fmode-barchart-col {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  transition: opacity 0.16s ease;
+}
+
+.fmode-barchart-cols.has-selection .fmode-barchart-col:not(.is-selected) {
+  opacity: 0.42;
+}
+
+.fmode-barchart-col.is-selected .fmode-barchart-lbl {
+  color: var(--label);
+  font-weight: 700;
+}
+
+.fmode-mode-badge {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(31, 20, 13, 0.14);
+  color: #1f140d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fmode-group-add {
+  margin-top: 12px;
+}
+
+.fmode-group-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fmode-group-add-form .field {
+  flex: 1 1 130px;
+  min-height: 38px;
+}
+
+.fmode-group-add-form .fmode-group-pct-input {
+  flex: 0 0 74px;
+}
+
+.fmode-rank-rm {
+  flex: none;
+}
+
+/* Light Theme & Desktop Responsive Rules */
+:root[data-theme='light'] .fmode-card,
+:root[data-theme='light'] .fmode-meal-card {
+  background: #ffffff;
+  border-color: rgba(31, 20, 13, 0.1);
+}
+
+:root[data-theme='light'] .active-workout-bar {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 28px rgba(31, 20, 13, 0.12);
+}
+
+:root[data-theme='light'] .fmode-barchart-callout,
+:root[data-theme='light'] .fmode-water-btn,
+:root[data-theme='light'] .fmode-meal-add-btn {
+  background: #f5f2ed;
+}
+
+:root[data-theme='light'] .fmode-mode-badge {
+  background: rgba(31, 20, 13, 0.12);
+  color: #1f140d;
+}
+
+:root[data-theme='light'] .fmode-day-pill.selected {
+  color: #1f140d;
+}
+
+:root[data-theme='light'] .fmode-podium-col.rank-1 .fmode-podium-pedestal {
+  background: color-mix(in srgb, #ffffff 82%, var(--acc));
+}
+
+@media (min-width: 900px) {
+  .fmode-page {
+    max-width: 760px;
+  }
+
+  .active-workout-bar {
+    inset-inline-start: auto;
+    inset-inline-end: 24px;
+    bottom: 24px;
+    width: 340px;
+    margin: 0;
+  }
+
+  body.resting .active-workout-bar {
+    bottom: 108px;
+  }
+}
