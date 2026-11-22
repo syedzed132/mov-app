@@ -14,10 +14,13 @@ export default function SpiderRadarChart({
   ]
 
   const center = size / 2
-  const maxRadius = (size / 2) * 0.72
+  const maxRadius = (size / 2) * 0.62
 
   // Concentric pentagon rings (3 levels: 33%, 66%, 100%)
   const rings = [0.33, 0.66, 1.0]
+
+  const statVal = key => Math.max(1, Math.min(99, Number(stats?.[key]) || 10))
+  const radiusFor = val => maxRadius * (0.14 + (val / 99) * 0.86)
 
   const getCoordinates = (angle, radius) => {
     return {
@@ -29,8 +32,7 @@ export default function SpiderRadarChart({
   // Polygon points for data
   const dataPoints = useMemo(() => {
     return axes.map(axis => {
-      const val = Math.max(15, Math.min(100, stats[axis.key] || 50))
-      const r = (val / 100) * maxRadius
+      const r = radiusFor(statVal(axis.key))
       const coords = getCoordinates(axis.angle, r)
       return `${coords.x},${coords.y}`
     }).join(' ')
@@ -86,8 +88,8 @@ export default function SpiderRadarChart({
 
         {/* Vertex points */}
         {axes.map(axis => {
-          const val = Math.max(15, Math.min(100, stats[axis.key] || 50))
-          const r = (val / 100) * maxRadius
+          const val = statVal(axis.key)
+          const r = radiusFor(val)
           const { x, y } = getCoordinates(axis.angle, r)
           return (
             <circle
@@ -96,23 +98,26 @@ export default function SpiderRadarChart({
               cy={y}
               r={4}
               className="spider-vertex-dot"
-            />
+            >
+              <title>{axis.label}: {val}/99</title>
+            </circle>
           )
         })}
 
         {/* Labels at outer edge */}
         {axes.map(axis => {
-          const labelDist = maxRadius + 22
+          const labelDist = maxRadius + 24
           const { x, y } = getCoordinates(axis.angle, labelDist)
           return (
             <text
               key={`label-${axis.key}`}
               x={x}
-              y={y + 4}
+              y={y}
               textAnchor="middle"
               className="spider-axis-label"
             >
-              {axis.label}
+              <tspan x={x} dy="0">{axis.label}</tspan>
+              <tspan x={x} dy="13" className="spider-axis-val">{statVal(axis.key)}</tspan>
             </text>
           )
         })}

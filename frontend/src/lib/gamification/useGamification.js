@@ -61,7 +61,7 @@ export function useGamification() {
       }
     }
     return current
-  }, [S.workouts, S.bodyweight, nutritionDays])
+  }, [S.workouts, S.bodyweight, S.activities, nutritionDays])
 
   // Banked streak freezes (earn 1 per 7-day streak, max 2 banked)
   const streakFreezes = Math.min(2, Math.floor(streakDays / 7))

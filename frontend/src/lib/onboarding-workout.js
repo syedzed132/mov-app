@@ -45,3 +45,16 @@ export function applyOnboardingWorkout(state, plan, enabled = true) {
   state.scheduleMode = 'week'
   return true
 }
+
+export function replaceWithOnboardingWorkout(state, plan) {
+  const workout = buildOnboardingWorkout(plan)
+  if (!workout) return false
+  state.routines = workout.routines
+  const nextWeek = {}
+  workout.schedule.forEach(({ day, routineId }) => { nextWeek[day] = [routineId] })
+  state.week = nextWeek
+  state.scheduleMode = 'week'
+  state.queue = null
+  state.rotation = null
+  return true
+}

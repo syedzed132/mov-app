@@ -211,14 +211,17 @@ export function calculateHealthTargets({ weightKg, calories, trainingHoursPerWee
 /**
  * Match a starter workout plan from openGym's starter library.
  */
-export function matchStarterWorkout({ daysPerWeek = 3, experience = 'intermediate', equipment = 'gym' }) {
+export function matchStarterWorkout({ daysPerWeek = 3, experience = 'intermediate', equipment = 'gym', goal = 'fat_loss' }) {
   const days = Number(daysPerWeek) || 3
+  const goalNote = goal === 'fat_loss'
+    ? ' Built to preserve lean muscle and boost daily calorie burn for weight loss.'
+    : ''
 
   if (days <= 2) {
     return {
       routineId: 'starter-fullbody-ab',
       name: 'Full Body A/B',
-      description: '2 sessions per week alternating upper and lower compound exercises for maximum recovery.',
+      description: '2 sessions per week alternating upper and lower compound exercises for maximum recovery.' + goalNote,
       daysPerWeek: 2,
       split: 'Full Body'
     }
@@ -228,7 +231,7 @@ export function matchStarterWorkout({ daysPerWeek = 3, experience = 'intermediat
     return {
       routineId: 'starter-fullbody-abc',
       name: experience === 'beginner' ? 'Full Body 3-Day Foundation' : 'Full Body A/B/C Rotation',
-      description: '3 sessions per week hitting major muscle groups with 48 hours rest between sessions.',
+      description: '3 sessions per week hitting major muscle groups with 48 hours rest between sessions.' + goalNote,
       daysPerWeek: 3,
       split: 'Full Body'
     }
@@ -238,7 +241,7 @@ export function matchStarterWorkout({ daysPerWeek = 3, experience = 'intermediat
     return {
       routineId: 'starter-upper-lower',
       name: 'Upper / Lower 4-Day Split',
-      description: '2 Upper days and 2 Lower days. Optimal balance of weekly training volume and localized muscle recovery.',
+      description: '2 Upper days and 2 Lower days. Optimal balance of weekly training volume and localized muscle recovery.' + goalNote,
       daysPerWeek: 4,
       split: 'Upper/Lower'
     }
@@ -248,7 +251,7 @@ export function matchStarterWorkout({ daysPerWeek = 3, experience = 'intermediat
   return {
     routineId: 'starter-ppl',
     name: 'Push / Pull / Legs (PPL)',
-    description: 'Targeted daily focus on pressing muscles, pulling muscles, and lower body.',
+    description: 'Targeted daily focus on pressing muscles, pulling muscles, and lower body.' + goalNote,
     daysPerWeek: Math.min(6, days),
     split: 'PPL'
   }
@@ -305,7 +308,8 @@ export function generatePersonalPlan(inputs) {
   const workout = matchStarterWorkout({
     daysPerWeek: trainingDaysPerWeek,
     experience,
-    equipment
+    equipment,
+    goal
   })
 
   return {

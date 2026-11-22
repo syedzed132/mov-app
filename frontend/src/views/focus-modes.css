@@ -1620,3 +1620,125 @@ button.fmode-barchart-col {
     bottom: 108px;
   }
 }
+
+/* Guided Workout Plan View inside Exercises / Library */
+.wplan-seg {
+  margin-bottom: 12px;
+}
+
+.wplan-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 28px;
+}
+
+.wplan-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wplan-builder h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.wplan-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--label-2);
+}
+
+.wplan-builder-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wplan-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wplan-field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+
+.wplan-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--surface-edge);
+  background: var(--surface-2);
+}
+
+.wplan-preview strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.wplan-preview p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--label-2);
+}
+
+.wplan-preview-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wplan-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--surface-edge);
+  font-size: 11px;
+  color: var(--label-2);
+}
+
+.wplan-preview-chip b {
+  color: var(--acc);
+  font-weight: 700;
+}
+
+.wplan-regen-bar {
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--surface-edge);
+  background: var(--surface);
+}
+
+.wplan-day-row {
+  cursor: pointer;
+}
+
+.wplan-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+:root[data-theme='light'] .wplan-preview {
+  background: #f5f2ed;
+}
+
+:root[data-theme='light'] .wplan-preview-chip,
+:root[data-theme='light'] .wplan-regen-bar {
+  background: #ffffff;
+}

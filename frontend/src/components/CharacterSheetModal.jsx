@@ -1,6 +1,7 @@
 import SpiderRadarChart from './SpiderRadarChart.jsx'
 import { useState } from 'react'
 import { useGamification } from '../lib/gamification/useGamification.js'
+import { FORMS } from '../lib/gamification/forms.js'
 import { useUI } from '../store/useUI.js'
 import { LeaderboardModal } from './LeaderboardModal.jsx'
 import Icon from './Icon.jsx'
@@ -110,8 +111,8 @@ export function CharacterSheetModal({ close }) {
       {/* Tab 1: Attributes */}
       {tab === 'attributes' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="row center" style={{ justifyContent: 'center', margin: '4px 0 12px' }}>
-            <SpiderRadarChart stats={characterStats} size={260} />
+          <div className="character-radar-box">
+            <SpiderRadarChart stats={characterStats} size={236} />
           </div>
           <div className="row between" style={{ padding: '0 4px' }}>
             <span className="lbl2">{t('Core RPG Attributes')}</span>
@@ -196,49 +197,47 @@ export function CharacterSheetModal({ close }) {
       {/* Tab 3: Forms progression */}
       {tab === 'forms' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-          {[1, 2, 3, 4, 5, 6, 7, 8].map(tier => {
-            const formInfo = levelInfo.form.tier === tier ? levelInfo.form : {
-              name: `Tier ${tier}`,
-              minLevel: tier === 1 ? 1 : tier === 2 ? 10 : tier === 3 ? 20 : tier === 4 ? 30 : tier === 5 ? 40 : tier === 6 ? 50 : tier === 7 ? 65 : 80,
-              icon: tier === 1 ? 'figureStrength' : tier === 2 ? 'bolt' : tier === 3 ? 'flame' : tier === 4 ? 'shield' : tier === 5 ? 'crown' : tier === 6 ? 'star' : tier === 7 ? 'trophy' : 'sparkles'
-            }
+          {FORMS.map(formInfo => {
             const isUnlocked = levelInfo.level >= formInfo.minLevel
-            const isCurrent = levelInfo.form.tier === tier
+            const isCurrent = levelInfo.form.tier === formInfo.tier
 
             return (
               <div
-                key={tier}
+                key={formInfo.tier}
                 className="row between"
                 style={{
                   padding: '10px 14px',
                   background: isCurrent ? 'var(--surface-3)' : 'var(--surface-2)',
                   borderRadius: 'var(--r-sm)',
                   border: isCurrent ? '1px solid var(--acc)' : '1px solid transparent',
-                  opacity: isUnlocked ? 1 : 0.5
+                  opacity: isUnlocked ? 1 : 0.65
                 }}
               >
-                <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+                <div className="row" style={{ gap: 10, alignItems: 'center', flex: 1, minWidth: 0 }}>
                   <span className="lrow-i" style={{
                     background: isUnlocked ? 'var(--acc)' : 'var(--surface)',
                     color: isUnlocked ? 'var(--on-acc)' : 'var(--label-3)',
                     width: 32,
                     height: 32,
                     borderRadius: '50%',
+                    flexShrink: 0,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}>
                     <Icon name={formInfo.icon} style={{ fontSize: 16 }} />
                   </span>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 15 }}>{formInfo.name}</div>
-                    <div className="dim small">Unlocks at Level {formInfo.minLevel}</div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, fontSize: 15 }}>
+                      {formInfo.name} <span className="dim small" style={{ fontWeight: 500 }}>· {formInfo.subtitle}</span>
+                    </div>
+                    <div className="dim small">{t('Unlocks at Level {0}', formInfo.minLevel)} · {formInfo.desc}</div>
                   </div>
                 </div>
 
                 {isCurrent && (
-                  <span className="tag" style={{ color: 'var(--acc)', background: 'var(--acc-soft)' }}>
-                    Active
+                  <span className="tag" style={{ color: 'var(--acc)', background: 'var(--acc-soft)', flexShrink: 0 }}>
+                    {t('Active')}
                   </span>
                 )}
               </div>

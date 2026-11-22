@@ -1,6 +1,16 @@
+.character-radar-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--surface-edge);
+}
+
 .spider-chart-wrap {
   position: relative;
-  margin: 12px auto;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -23,6 +33,14 @@
   stroke-width: 1;
 }
 
+:root[data-theme='light'] .spider-grid-ring {
+  stroke: rgba(31, 20, 13, 0.14);
+}
+
+:root[data-theme='light'] .spider-grid-spoke {
+  stroke: rgba(31, 20, 13, 0.1);
+}
+
 .spider-data-polygon {
   fill: url(#spiderGlow);
   stroke: #ff6a13;
@@ -33,7 +51,7 @@
 
 .spider-vertex-dot {
   fill: #ff6a13;
-  stroke: #ffffff;
+  stroke: var(--bg-el, #181716);
   stroke-width: 1.5;
   transition: opacity 0.4s ease-out;
 }
@@ -44,4 +62,11 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.01em;
+}
+
+.spider-axis-val {
+  fill: var(--label, #ffffff);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }

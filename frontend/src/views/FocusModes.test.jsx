@@ -12,8 +12,11 @@ import { mergeStates } from '../lib/sync-merge.js'
 import Home from './Home.jsx'
 import GoFull, { InviteFriendsCard } from './GoFull.jsx'
 import Group from './Group.jsx'
+import Library from './Library.jsx'
 import FullRoutinePlanView from '../components/FullRoutinePlanView.jsx'
 import Heatmap from '../components/Heatmap.jsx'
+import { EXIDX } from '../lib/exercises.js'
+import { eqAvailable } from '../lib/equipment.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -325,5 +328,39 @@ describe('local-backend nutrition sync contract & sync-merge activities', () => 
     const merged = mergeStates(a, b)
     expect(merged.activities.map(x => x.id)).toEqual(['a2', 'a1'])
     expect(merged.customActivities.map(x => x.id).sort()).toEqual(['ca1', 'ca2'])
+  })
+})
+
+describe('Weight loss plan Exercises -> Workout plan integration', () => {
+  it('opens Library as Workout plan for fat_loss, builds a custom dumbbell split on tap, and toggles to All exercises', async () => {
+    seedState({ goal: { type: 'fat_loss', targetWeightKg: 75 }, focusMode: 'full', routines: [] })
+    await renderWithRouter(<Library />, '/library')
+
+    expect(host.querySelector('h1').textContent).toBe('Workout plan')
+    expect(host.textContent).toContain('Weight loss workout plan')
+
+    await clickBtn('3 days')
+    await clickBtn('Dumbbells')
+    await clickBtn('Create my workout plan')
+
+    const nextS = useStore.getState().S
+    expect(nextS.routines).toHaveLength(3)
+    expect(Object.keys(nextS.week)).toHaveLength(3)
+    nextS.routines.forEach(r => {
+      expect(r.ex.length).toBeGreaterThan(0)
+      r.ex.forEach(slot => expect(eqAvailable(['dumbbell'], EXIDX[slot.id])).toBe(true))
+    })
+    expect(host.querySelector('.plan-week').textContent).toContain('Start')
+
+    await clickBtn('All exercises')
+    expect(host.querySelector('h1').textContent).toBe('Exercises')
+  })
+
+  it('defaults Library to All exercises when goal is muscle_gain', async () => {
+    seedState({ goal: { type: 'muscle_gain', targetWeightKg: 85 }, focusMode: 'full', routines: [] })
+    await renderWithRouter(<Library />, '/library')
+
+    expect(host.querySelector('h1').textContent).toBe('Exercises')
+    expect(host.querySelector('.wplan-seg')).toBeTruthy()
   })
 })

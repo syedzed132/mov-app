@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { EXDB, BODYPARTS, allExercises, equipmentOf, byCategory, searchExercises, similarExercises } from '../lib/exercises.js'
@@ -11,14 +11,22 @@ import { Thumb } from '../components/Media.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import ExerciseViewToggle from '../components/ExerciseViewToggle.jsx'
-import { Button } from '../components/ui.jsx'
+import WorkoutPlanView from '../components/WorkoutPlanView.jsx'
+import { Button, Segmented } from '../components/ui.jsx'
 import { tappable, useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
 import { useAutoMore } from '../lib/use-auto-more.js'
 import { isFav, sortFavouritesFirst, sortYoursFirst, usageOf } from '../lib/favourites.js'
+import './focus-modes.css'
 
 export default function Library() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const isWeightLossPlan = S?.goal?.type === 'fat_loss' || S?.focusMode === 'calories' || S?.profile?.focusMode === 'calories'
+  const showPlanToggle = isWeightLossPlan || !!S?.goal?.type || (Array.isArray(S?.routines) && S.routines.length > 0)
+  const [tab, setTab] = useState(() => (isWeightLossPlan ? 'plan' : 'exercises'))
+  useEffect(() => {
+    if (isWeightLossPlan) setTab('plan')
+  }, [isWeightLossPlan])
   const [q, setQ] = useState('')
   const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
@@ -67,6 +75,33 @@ export default function Library() {
     </div>
   }
 
+  if (showPlanToggle && tab === 'plan') {
+    return <>
+      <div className="hdr lib-hdr"><div><h1>{t('Workout plan')}</h1></div>
+        <div className="row" style={{ gap: 8 }}>
+          <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
+          <button className="iconbtn" onClick={() => nav('/settings')} aria-label={t('Settings')}><Icon name="gear" /></button>
+        </div>
+        <div className="sub lib-count">
+          {isWeightLossPlan ? t('Tailored for your weight loss plan') : t('Your weekly training schedule')}
+        </div>
+      </div>
+      <Segmented
+        className="wplan-seg"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'plan', label: t('Workout plan') },
+          { value: 'exercises', label: t('All exercises') }
+        ]}
+      />
+      <WorkoutPlanView
+        isWeightLossPlan={isWeightLossPlan}
+        onBrowseExercises={() => setTab('exercises')}
+      />
+    </>
+  }
+
   return <>
     <div className="hdr lib-hdr"><div><h1>{t('Exercises')}</h1></div>
       <div className="row" style={{ gap: 8 }}>
@@ -77,6 +112,17 @@ export default function Library() {
         ? tn('{1} exercises + 1 of your own', '{1} exercises + {0} of your own', ownCount, EXDB.length)
         : t('{0} exercises to explore', EXDB.length)}</div>
     </div>
+    {showPlanToggle && (
+      <Segmented
+        className="wplan-seg"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'plan', label: t('Workout plan') },
+          { value: 'exercises', label: t('All exercises') }
+        ]}
+      />
+    )}
     <div className="search-row" style={{ marginBottom: 10 }}><div className={'search' + (narrowed ? ' has-count' : '') + (q ? ' has-clear' : '')}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
       <input className="input" placeholder={t('Search…')} value={q} onChange={e => { setQ(e.target.value); setShown(40) }} />
       {narrowed && <span className="search-count" role="status" aria-label={exCount(f.length)}>{fmtNum(f.length)}</span>}
